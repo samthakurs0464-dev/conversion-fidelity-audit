@@ -4,4 +4,6 @@ This update improves highlights when neighboring sentences begin with the same w
 
 For batch comparisons, Python integration or optional text-layer PDF support, use the wheel or source distribution. See the [guide](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/blob/main/docs/guide.md) for setup, options and interpretation.
 
+JSON reports omit filenames, excerpts and link targets by default. Printed reports include document text.
+
 The app checks extracted text and supported structures. Please review visual layout, images and equations separately. Use trusted documents and avoid sharing confidential excerpts or printed reports.

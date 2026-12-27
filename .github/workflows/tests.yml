@@ -14,7 +14,7 @@ jobs:
           - os: windows-latest
             python: "3.12"
             extras: ".[pdf]"
-          - os: macos-latest
+          - os: macos-15-intel
             python: "3.14"
             extras: "."
     runs-on: ${{ matrix.os }}
@@ -51,11 +51,11 @@ jobs:
           path: captures/*.png
           retention-days: 5
           if-no-files-found: ignore
-      - name: Check for a version change on main
+      - name: Check for a version or release notes change on main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'samthakurs0464-dev/conversion-fidelity-audit'
         id: version
         run: |
-          if git diff --name-only HEAD^ HEAD -- VERSION | grep -qx VERSION; then
+          if git diff --name-only HEAD^ HEAD -- VERSION .github/release-notes.md | grep -q .; then
             version="$(python tools/check_version.py)"
             echo "tag=v$version" >> "$GITHUB_OUTPUT"
           fi
@@ -97,6 +97,10 @@ jobs:
           TAG: ${{ needs.browser.outputs.tag }}
         run: |
           sha256sum --check SHA256SUMS
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG is already published. Keeping the existing assets."
+            exit 0
+          fi
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent; then
             echo "The tag already exists. Choose a new version."
             exit 1
