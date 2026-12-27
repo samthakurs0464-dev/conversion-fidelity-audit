@@ -1,0 +1,4 @@
+[
+  ["pandoc/source.docx", "pandoc/export.epub"],
+  ["pandoc/source.docx", "pandoc/intentional-loss.epub"]
+]

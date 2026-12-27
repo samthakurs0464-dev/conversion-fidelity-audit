@@ -1,0 +1,14 @@
+# Contributing
+
+Start with a real conversion you can reproduce. A useful issue describes the source format, converter version, expected result, observed finding and the smallest invented example that demonstrates the problem. Never attach a private manuscript or a report containing personal information.
+
+To run the Python tests from the project root, use Python 3.10 or later.
+
+~~~sh
+python -m pip install -e .
+python -m unittest discover -s tests -v
+~~~
+
+Every change to the comparison logic should include a focused test. Keep a control case where the conversion preserves the content and a second case with one intentional change. Explain any difference that remains ambiguous. Prefer generated fixtures or short original text with clear redistribution rights.
+
+Improvements that would help include more export examples from real publishing tools, better support for localized Word heading styles and tests for complex footnotes. Please describe the workflow you are trying to support. AI assistance is welcome with review and testing by the contributor.
