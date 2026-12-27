@@ -48,6 +48,30 @@ class Comparisons(unittest.TestCase):
         self.assertEqual(result["missing_token_occurrences"], 10)
         self.assertEqual(result["added_token_occurrences"], 5)
 
+    def test_shared_opening_does_not_split_a_missing_line(self):
+        for suffix in ("", ".", "।"):
+            lines = [f"The recorder found {i} birds near the shore{suffix}" for i in range(4)]
+            original = self.write("original.txt", "\n".join(lines))
+            export = self.write("export.txt", "\n".join(lines[:1] + lines[2:]))
+            for a, b, side in ((original, export, "source"), (export, original, "output")):
+                change, = audit(a, b, show_text=True)["changes"]
+                self.assertEqual(change[side]["first"], "line 2")
+                self.assertEqual(change[side]["last"], "line 2")
+                self.assertEqual(change[side]["excerpt"], list(tokenize(lines[1])))
+
+    def test_equal_span_invariant_with_punctuation_and_block_edges(self):
+        rng = random.Random(32323)
+        for _ in range(150):
+            a, b = [[rng.choice(("a", "b", ".", "?", "。")) for _ in range(rng.randrange(1, 50))]
+                    for _ in range(2)]
+            x = y = 0
+            for i, p, j, q, _ in _edits(a, b, range(0, len(a), 5), range(0, len(b), 4)):
+                self.assertTrue(x <= i <= p <= len(a))
+                self.assertTrue(y <= j <= q <= len(b))
+                self.assertEqual(a[x:i], b[y:j])
+                x, y = p, q
+            self.assertEqual(a[x:], b[y:])
+
     def test_real_location(self):
         r = audit(SAMPLES / "source.docx", SAMPLES / "intentional-loss.epub", ignore_title_page=True)
         self.assertEqual(r["missing_token_occurrences"], 5)

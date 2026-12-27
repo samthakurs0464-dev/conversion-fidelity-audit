@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "conversion-fidelity-audit"
-version = "0.2.0"
+version = "0.2.1"
 description = "Find missing text, edits, and structural changes after document conversion."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -8,7 +8,7 @@ body:
     id: environment
     attributes:
       label: Version and interface
-      placeholder: 0.2.0, Python 3.12 CLI on Windows
+      placeholder: 0.2.1, Python 3.12 CLI on Windows
     validations:
       required: true
   - type: input

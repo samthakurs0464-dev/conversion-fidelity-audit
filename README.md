@@ -1,14 +1,20 @@
 # Conversion Fidelity Audit
 
-Find text lost, added or reordered during a document conversion. Compare a Word manuscript with an EPUB, check a Markdown export against HTML, or run a batch of document checks in a build. Works offline on your own files.
+**Compare a Word manuscript with its EPUB export or check Markdown against HTML.** Find missing paragraphs, edited numbers, reordered passages and links whose destinations changed while the visible words stayed the same.
 
-## Try the offline app
+[Download the offline app](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/releases/download/v0.2.1/Conversion-Fidelity-Audit.html) · [Releases](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/releases) · [Word to EPUB walkthrough](docs/word-to-epub.md) · [Python guide](docs/guide.md)
 
-1. [Download this repository as a ZIP](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/archive/refs/heads/main.zip) and extract it.
-2. Open **docs/index.html** in a recent desktop browser. That single file contains the entire app. You can keep it on its own.
-3. Select **Try an example** to see what happened to a field report. Then choose your original and exported files and press **Compare files**.
+## Try it without installing anything
 
-The app reads DOCX, EPUB, Markdown, HTML and plain text on your device. There is no sign-in, server, API key or usage fee. Review highlighted edits, print the results or export a JSON report. By default the JSON omits filenames, excerpts and link destinations. Printed reports include visible text.
+Open **Conversion-Fidelity-Audit.html** in a recent desktop browser and select **Try an example**. The example export changes 48 to 24, drops a sentence, adds an appendix, changes a heading level and redirects a link. Click a filter to inspect each kind of finding.
+
+![The example report highlights 48 changing to 24 and the sentence missing from line 5.](docs/comparison.png)
+
+For your own files, choose **Clear**, put the original on the left and the export on the right, then select **Compare files**. The app reads **DOCX, EPUB, Markdown, HTML and plain text**. The full app is also available as docs/index.html inside the [source ZIP](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/archive/refs/heads/main.zip).
+
+- **Local and free.** No account, document uploads, API key, analytics or usage fee. The file works offline.
+- **Share only what you intend.** JSON omits filenames, text excerpts and link destinations by default. Print includes the visible excerpts.
+- **Check more than word counts.** A report can show 100% retention while a heading, the order of a sentence or a hyperlink has changed. Review the findings even at 100%.
 
 ## Python and automation
 
@@ -47,8 +53,12 @@ Exit 0 means the configured checks passed. Exit 1 requests review. Exit 2 means 
 
 ## Interpretation
 
-The retention percentage counts shared token occurrences regardless of order. A document can retain 100% of its words and still change their order, add content or redirect a link. Review the location ranges, heading levels, link destinations, note bodies and feature counts together.
+Retention counts how many original tokens are still present, including repetitions. For example, losing one of two identical sentences removes one copy of each of its words. A move can appear as a removal and an addition. The app compares supported structures in common, so a plain text comparison cannot verify headings or link destinations.
 
 Only supported structures are compared. The tool does not certify layout, image or formula identity, accessibility, or acceptance by any publishing platform. Markdown support is a subset. A converter may make intentional changes.
+
+## Help improve the checker
+
+Found an omission or a false alarm? [Report an incorrect comparison](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/issues/new/choose) with a short invented example, the converter and the settings. Keep personal manuscripts and private reports out of public issues.
 
 [Read the guide](docs/guide.md) · [Sample files](examples/pandoc) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)

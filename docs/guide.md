@@ -2,6 +2,8 @@
 
 Put the original document first. Retention answers how much of the original vocabulary, counted with repetition, is still present. Reversing the two paths changes that question.
 
+For a complete example, [check a Word manuscript against an EPUB](word-to-epub.md).
+
 ## Browser comparison
 
 Open the downloaded docs/index.html in a recent browser with JavaScript enabled. Use **Try an example** to compare two invented field reports, or drop a pair of files on the original file picker. Check the order and use the arrows to swap if needed. Choose **Compare files**. With the example, look for 48 becoming 24, a missing sentence, a new appendix, a changed heading level and a different link target.
@@ -94,7 +96,7 @@ Schema version 2 uses a single object, or an array of objects in batch mode. Eac
 
 The tokenizer applies NFC normalization, keeps combining marks with words, separates individual Han characters and counts punctuation unless ignored. Whitespace between tokens is ignored. Tokenization is language-independent and does not implement natural-language word segmentation. For each token, count the smaller of the two frequencies, sum the counts and divide by the source token count. Repeated text is counted repeatedly. Empty supported text gives an error.
 
-The changes array contains up to 200 ordered edit regions. text_change_count counts all regions and truncated indicates omitted findings. Each side has zero-based start and exclusive end token offsets, with first and last location labels for a nonempty range. When including excerpts, each side carries up to 48 normalized tokens plus up to eight nearby tokens in each direction. No guarantee is made about unique alignment of repeated passages. The Python reader uses exact matching windows, ordered anchors and a bounded local sequence matcher. Large uncertain gaps have coarse set to true.
+The changes array contains up to 200 ordered edit regions. text_change_count counts all regions and truncated indicates omitted findings. Each side has zero-based start and exclusive end token offsets, with first and last location labels for a nonempty range. When including excerpts, each side carries up to 48 normalized tokens plus up to eight nearby tokens in each direction. When an insertion or deletion can slide over identical text, both interfaces look up to 256 tokens either way for complete block or sentence boundaries. Repeated passages can still have several valid alignments. The Python reader uses exact matching windows, ordered anchors and a bounded local sequence matcher. Large uncertain gaps have coarse set to true.
 
 The compared_features field limits the scope of structural_count_differences. The inventory_differences field identifies the first differing item for each changed sequence of heading levels and text, external link targets, or note bodies. Insertions shift later items. An equal count by itself cannot rule out a replacement. Supported link schemes are HTTP, HTTPS, protocol-relative and mailto. Links are never visited.
 

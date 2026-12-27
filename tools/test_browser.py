@@ -146,6 +146,16 @@ def check(page, captures):
     expect(loc("#reportHeading")).to_have_text("Review changes")
     expect(loc("#report")).to_be_visible()
     expect(loc("#retention")).to_have_text("100%")
+    lines = [f"The recorder found {i} birds near the shore." for i in range(4)]
+    page.set_input_files("#input0", payload("lines.txt", "\n".join(lines)))
+    page.set_input_files("#input1", payload("short.txt", "\n".join(lines[:1] + lines[2:])))
+    click("#run")
+    expect(loc("#findings mark")).to_have_text(lines[1])
+    expect(loc("#findings .label").first).to_have_text("Original · Line 2")
+    click("#swap")
+    click("#run")
+    expect(loc("#findings mark")).to_have_text(lines[1])
+    expect(loc("#findings .label").last).to_have_text("Export · Line 2")
     assert not failures, failures
     print("Invalid archives, changed link, Unicode, reordering and offline checks passed")
 

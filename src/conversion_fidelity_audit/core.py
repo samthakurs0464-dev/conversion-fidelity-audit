@@ -95,19 +95,56 @@ def _raw_edits(a, b):
         i, j = x + WINDOW, y + WINDOW
 
 
-def _edits(a, b):
-    """Prefer a complete inserted or deleted sentence over a leading full stop."""
+_STOPS = frozenset(".!?。！？।")
+
+
+def _align(a, b, region, lows, highs, blocks):
+    """Slide a gap over equal context only, preferring complete blocks or sentences."""
+    i, p, j, q, coarse = region
+    if i != p and j != q:
+        return region
+    data, start, stop, breaks = (a, i, p, blocks[0]) if i < p else (b, j, q, blocks[1])
+
+    def rank(offset):
+        left, right = start + offset, stop + offset
+        left_edge = left == 0 or left in breaks
+        right_edge = right == len(data) or right in breaks
+        if left_edge and right_edge:
+            return 2
+        return int((left_edge or data[left - 1] in _STOPS)
+                   and (right_edge or data[right - 1] in _STOPS))
+
+    best, score = 0, rank(0)
+    if score < 2:
+        # A shift must preserve the identical tokens outside this edit and must
+        # never consume another edit. Bound the search even in repetitive books.
+        for direction in (-1, 1):
+            for distance in range(1, 257):
+                d = distance * direction
+                if direction < 0:
+                    if i+d < lows[0] or j+d < lows[1] or a[p+d] != b[q+d]:
+                        break
+                elif p+d > highs[0] or q+d > highs[1] or a[i+d-1] != b[j+d-1]:
+                    break
+                candidate = rank(d)
+                if candidate > score or (candidate == score and distance < abs(best)):
+                    best, score = d, candidate
+                if candidate == 2:
+                    break
+    return i + best, p + best, j + best, q + best, coarse
+
+
+def _edits(a, b, a_starts=(), b_starts=()):
     pending = iter(_raw_edits(a, b))
     current = next(pending, None)
+    blocks = set(a_starts), set(b_starts)
+    lows = (0, 0)
     while current is not None:
         following = next(pending, None)
-        i, p, j, q, coarse = current
-        limit_a, limit_b = (following[0], following[2]) if following else (len(a), len(b))
-        if ((i == p or j == q) and p < limit_a and q < limit_b
-                and a[i] == b[j] and a[i] in (".", "!", "?", "。", "！", "？", "।")):
-            yield i + 1, p + 1, j + 1, q + 1, coarse
-        else:
-            yield current
+        highs = (following[0], following[2]) if following else (len(a), len(b))
+        aligned = _align(a, b, current, lows, highs, blocks)
+        yield aligned
+        lows = aligned[1], aligned[3]
         current = following
 
 
@@ -145,7 +182,7 @@ def compare(source: Document, output: Document, *, show_text: bool = False,
     missing, added = source_bag - output_bag, output_bag - source_bag
     changes = []
     total = 0
-    for i, p, j, q, coarse in _edits(a, b):
+    for i, p, j, q, coarse in _edits(a, b, left[1], right[1]):
         total += 1
         if total <= MAX_FINDINGS:
             changes.append({

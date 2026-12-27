@@ -61,7 +61,7 @@ function orderedWindows(a, b) {
 }
 
 // Use exact local longest-common-subsequence edits inside small gaps only.
-function edits(a, b) {
+function edits(a, b, aLabels = [], bLabels = []) {
   let i = 0, j = 0, budget = 4000000;
   const results = [];
   while (i < a.length && j < b.length && a[i] === b[j]) { i++; j++; }
@@ -102,14 +102,37 @@ function edits(a, b) {
     i = x+8;
     j = y+8;
   }
-  // If either end can use the same punctuation, highlight the full sentence.
+  // Equivalent alignments can split two successive sentences with the same opening.
+  // Move a gap only over matching context and never across another finding.
   results.forEach((part, k) => {
     const [l,p,r,q] = part;
-    const next = results[k+1];
-    if ((l === p || r === q) && p < (next?.[0] ?? a.length) && q < (next?.[2] ?? b.length)
-        && a[l] === b[r] && /^[.!?。！？।]$/u.test(a[l])) {
-      for (let t = 0; t < 4; t++) part[t]++;
+    if (l !== p && r !== q) return;
+    const [tokens, start, stop, labels] = l < p ? [a,l,p,aLabels] : [b,r,q,bLabels];
+    const edge = x => x === 0 || x === tokens.length || labels[x-1] !== labels[x];
+    const sentence = x => edge(x) || /^[.!?。！？।]$/u.test(tokens[x-1]);
+    function rank(d) {
+      if (edge(start+d) && edge(stop+d)) return 2;
+      return Number(sentence(start+d) && sentence(stop+d));
     }
+    let best = 0, score = rank(0);
+    if (score === 2) return;
+    const prev = results[k-1], next = results[k+1];
+    for (const direction of [-1,1]) {
+      for (let distance = 1; distance <= 256; distance++) {
+        const d = direction*distance;
+        if (direction < 0) {
+          if (l+d < (prev?.[1] ?? 0) || r+d < (prev?.[3] ?? 0) || a[p+d] !== b[q+d]) break;
+        } else if (p+d > (next?.[0] ?? a.length) || q+d > (next?.[2] ?? b.length)
+                   || a[l+d-1] !== b[r+d-1]) break;
+        const candidate = rank(d);
+        if (candidate > score || (candidate === score && distance < Math.abs(best))) {
+          best = d;
+          score = candidate;
+        }
+        if (candidate === 2) break;
+      }
+    }
+    for (let t = 0; t < 4; t++) part[t] += best;
   });
   return results;
 }
@@ -170,7 +193,7 @@ function compareDocuments(source, output, options) {
     const n = balance.get(t) || 0;
     if (n > 0) { matched++; balance.set(t, n-1); }
   }
-  const all = edits(a.terms,b.terms);
+  const all = edits(a.terms,b.terms,a.labels,b.labels);
   const changes = all.slice(0,200).map(([l,p,r,q,coarse]) => ({
     kind:l === p ? 'added' : r === q ? 'removed' : 'changed', coarse,
     source:evidence(a,l,p), output:evidence(b,r,q)
