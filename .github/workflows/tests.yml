@@ -36,6 +36,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -50,3 +51,56 @@ jobs:
           path: captures/*.png
           retention-days: 5
           if-no-files-found: ignore
+      - name: Check for a version change on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'samthakurs0464-dev/conversion-fidelity-audit'
+        id: version
+        run: |
+          if git diff --name-only HEAD^ HEAD -- VERSION | grep -qx VERSION; then
+            version="$(python tools/check_version.py)"
+            echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Package the tested app and Python distribution
+        if: steps.version.outputs.tag
+        run: |
+          python -m pip install build
+          python -m build
+          python -m pip install --force-reinstall --no-deps dist/*.whl
+          conversion-audit examples/pandoc/source.docx examples/pandoc/export.epub --ignore-title-page
+          cp docs/index.html dist/Conversion-Fidelity-Audit.html
+          (cd dist && sha256sum *.html *.whl *.tar.gz > SHA256SUMS)
+          cp .github/release-notes.md dist/NOTES.md
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.tag
+        with:
+          name: release-files
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 3
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+  release:
+    needs: [test, browser]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.browser.outputs.tag != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: release
+      - name: Publish the verified download to this repository
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.browser.outputs.tag }}
+        run: |
+          sha256sum --check SHA256SUMS
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent; then
+            echo "The tag already exists. Choose a new version."
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Conversion Fidelity Audit $TAG" --notes-file NOTES.md \
+            Conversion-Fidelity-Audit.html *.whl *.tar.gz SHA256SUMS

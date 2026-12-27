@@ -26,3 +26,7 @@ python tools/test_browser.py
 ~~~
 
 The end-to-end suite opens the generated HTML from disk in an offline browser context. Add --screenshots captures to save views of the synthetic example. The GitHub workflow runs both suites and keeps sample screenshots for five days. Never use a personal manuscript in screenshots or test fixtures.
+
+## Releases
+
+For a new version, update pyproject.toml, the package version, the browser footer and CHANGELOG.md, then rebuild the app. Set VERSION to the new three-part version in the release commit. On a push to main in the original repository, a change to VERSION in the final commit triggers packaging. The publication job runs only after the browser checks and all Python jobs pass. It publishes the tested commit as a GitHub Release with the HTML file, wheel, source distribution and checksums. Existing tags and releases are never overwritten. No package registry credentials are needed.

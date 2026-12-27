@@ -65,7 +65,7 @@ def check(page, captures):
           return {x:report.left-24,y:report.top+scrollY-24,width:report.width+48,
                   height:card.bottom-report.top+32};
         }""")
-        page.screenshot(path=captures / "comparison.png", clip=clip)
+        page.screenshot(path=captures / "comparison.png", full_page=True, clip=clip)
     click('[data-filter="structure"]')
     expect(loc("#findings article")).to_have_count(2)
     expect(loc("#findings")).to_contain_text("https://example.org/archive")

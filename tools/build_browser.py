@@ -10,6 +10,10 @@ DEST = ROOT / "docs" / "index.html"
 
 def build():
     template = (WEB / "shell.html").read_text(encoding="utf-8")
+    notice = (ROOT / "LICENSE").read_text(encoding="utf-8").strip()
+    if "--" in notice:
+        raise ValueError("License cannot be embedded as an HTML comment")
+    template = template.replace("<!doctype html>", "<!doctype html>\n<!--\n" + notice + "\n-->")
     examples = [(ROOT / "examples" / ("coast." + ext)).read_text(encoding="utf-8")
                 for ext in ("md", "html")]
     sample = "const demoInput = " + json.dumps(examples).replace("<", "\\u003c") + ";"

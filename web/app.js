@@ -200,7 +200,10 @@ function render(r) {
   scope.replaceChildren();
   $('scope').open = false;
   const active = Object.keys(options).filter(k => options[k]).map(k => $(k).parentElement.textContent);
-  if (active.length) scope.append(el('p','', 'Enabled options · ' + active.join(' · ')));
+  if (active.length) {
+    const notice = el('strong', '', 'Enabled options · ' + active.join(' · '));
+    $('explain').append(el('br'), notice);
+  }
   if (n) {
     const table = el('table'), head = table.createTHead().insertRow(), body = table.createTBody();
     for (const title of ['Feature','Original','Export']) head.append(el('th','',title));
