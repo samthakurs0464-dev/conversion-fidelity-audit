@@ -2,7 +2,7 @@
 
 **Compare a Word manuscript with its EPUB export or check Markdown against HTML.** Find missing paragraphs, edited numbers, reordered passages and links whose destinations changed while the visible words stayed the same.
 
-[Download the offline app](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/releases/download/v0.2.1/Conversion-Fidelity-Audit.html) · [Releases](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/releases) · [Word to EPUB walkthrough](docs/word-to-epub.md) · [Python guide](docs/guide.md)
+[Download the offline app](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/releases/latest/download/Conversion-Fidelity-Audit.html) · [Releases](https://github.com/samthakurs0464-dev/conversion-fidelity-audit/releases) · [Word to EPUB walkthrough](docs/word-to-epub.md) · [Python guide](docs/guide.md)
 
 ## Try it without installing anything
 
