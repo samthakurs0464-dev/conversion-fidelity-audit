@@ -68,7 +68,7 @@ def _anchors(a, b):
             end = j + WINDOW
 
 
-def _edits(a, b):
+def _raw_edits(a, b):
     """Only refine small uncertain regions. A coarse change still triggers review."""
     if a == b:
         return
@@ -93,6 +93,22 @@ def _edits(a, b):
             else:
                 yield i, p, j, q, True
         i, j = x + WINDOW, y + WINDOW
+
+
+def _edits(a, b):
+    """Prefer a complete inserted or deleted sentence over a leading full stop."""
+    pending = iter(_raw_edits(a, b))
+    current = next(pending, None)
+    while current is not None:
+        following = next(pending, None)
+        i, p, j, q, coarse = current
+        limit_a, limit_b = (following[0], following[2]) if following else (len(a), len(b))
+        if ((i == p or j == q) and p < limit_a and q < limit_b
+                and a[i] == b[j] and a[i] in (".", "!", "?", "。", "！", "？", "।")):
+            yield i + 1, p + 1, j + 1, q + 1, coarse
+        else:
+            yield current
+        current = following
 
 
 def _evidence(stream, start: int, stop: int, show_text: bool) -> dict:

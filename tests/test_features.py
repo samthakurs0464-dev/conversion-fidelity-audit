@@ -36,6 +36,18 @@ class Comparisons(unittest.TestCase):
             code = main(list(map(str, args)))
         return code, out.getvalue(), err.getvalue()
 
+    def test_sample_sentence_boundaries_and_destinations(self):
+        result = audit(ROOT / "examples/coast.md", ROOT / "examples/coast.html", show_text=True)
+        edit, removed, added = result["changes"]
+        self.assertEqual((edit["source"]["excerpt"], edit["output"]["excerpt"]), (["48"], ["24"]))
+        self.assertEqual(removed["source"]["first"], "line 5")
+        self.assertEqual(removed["source"]["excerpt"][-2:], ["tide", "."])
+        self.assertEqual(added["output"]["excerpt"], ["Appendix", "available", "on", "request", "."])
+        self.assertEqual({i["feature"] for i in result["inventory_differences"]},
+                         {"headings", "external_links"})
+        self.assertEqual(result["missing_token_occurrences"], 10)
+        self.assertEqual(result["added_token_occurrences"], 5)
+
     def test_real_location(self):
         r = audit(SAMPLES / "source.docx", SAMPLES / "intentional-loss.epub", ignore_title_page=True)
         self.assertEqual(r["missing_token_occurrences"], 5)

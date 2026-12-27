@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="Compare a Word manuscript, EPUB, Markdown, HTML or text export locally. Spot missing paragraphs, edits and changed links. Free, open source, no uploads.">
+<title>Conversion Fidelity Audit · Compare documents offline</title>
+<style>
+:root{--bg:#f6f7fb;--ink:#1c2338;--muted:#59647b;--line:#dfe3ee;--accent:#5546cb;--soft:#eeecfc;--teal:#087c72;--shadow:0 2px 4px #242a5705,0 12px 30px #37356705;color-scheme:light;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+button,input{font:inherit}
+button,a{color:inherit;-webkit-tap-highlight-color:transparent}
+a{color:var(--accent);text-underline-offset:3px}
+button{cursor:pointer;border:0;background:transparent;padding:0}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #8d82ef;outline-offset:4px}
+button:not(:disabled):active{transform:translateY(1px)}
+.wrap{width:min(1024px,calc(100% - 80px));margin:auto}
+.top{background:white;border-bottom:1px solid var(--line)}
+.nav,.brand,.nav-actions,.local,.intro,.pair,.form-actions,.subline,.privacy,.tools,.tabs,.report-title,.report-title>div,.dialog-title,.dialog-actions,.upload-title,.finding-header{display:flex;align-items:center}
+.nav,.intro,.subline,.report-title,.dialog-title,.finding-header{justify-content:space-between}
+.nav{min-height:74px}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.7px;gap:13px}
+.mark{display:inline-block;width:34px;height:34px;border-radius:10px;background:#5647d3;position:relative;box-shadow:0 2px 3px #5546cb24}
+.mark i{position:absolute;left:9px;top:7px;border:1.75px solid white;width:13px;height:17px;border-radius:3px;transform:rotate(-10deg)}
+.mark i+i{left:14px;top:10px;background:#5647d3;transform:rotate(10deg)}
+.mark i+i:before,.mark i+i:after{content:"";position:absolute;border-top:1.6px solid white;width:6px;left:2px;top:4px}
+.mark i+i:after{top:8px}
+.nav-actions{gap:25px}
+.local{gap:8px;font-size:13px;color:var(--muted);border-right:1px solid var(--line);padding-right:24px}
+.local i,.dot{width:7px;height:7px;border-radius:100%;background:#159978;box-shadow:0 0 0 4px #e3f6ef}
+.plain,.primary,.light,.text-link,.swap,.remove{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;font-size:14px;font-weight:600;line-height:1.25;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.plain{color:var(--muted);padding:9px 0}
+.plain:hover,.text-link:hover{color:#302090}
+.primary,.light{min-height:42px;padding:10px 17px;white-space:nowrap}
+.primary{background:var(--accent);color:white;box-shadow:0 2px 4px #291d9520;border:1px solid #4738bf}
+.primary:hover:not(:disabled){background:#4436b7}
+.primary:disabled{background:#e4e6f0;border-color:#e4e6f0;color:#667089;box-shadow:none}
+.light,.swap{background:white;border:1px solid #d9deea;box-shadow:0 2px 3px #20255b05}
+.light:hover,.swap:hover:not(:disabled){border-color:#a89fe9;color:var(--accent);background:#fafaff}
+span[data-icon]{display:inline-flex;align-items:center;flex-shrink:0}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.intro{margin:50px 0 26px;gap:16px}
+h1,h2,h3{line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(31px,3vw,40px);font-weight:680;letter-spacing:-1.6px}
+.intro p{color:var(--muted);margin-top:8px;font-size:16px}
+#example svg{color:var(--accent)}
+h2{font-size:24px;letter-spacing:-.75px}
+h3{font-size:16px}
+.panel,.summary,.finding,details,.teaser{border:1px solid var(--line);border-radius:16px;background:white;box-shadow:var(--shadow)}
+.pair{gap:52px;position:relative;padding:26px 28px}
+.upload{position:relative;min-width:0;flex:1;--file:#5c50d3;--tint:#eceaff}
+#right{--file:#138477;--tint:#daf3ed}
+.upload-title{gap:9px;font-size:15px;font-weight:630;letter-spacing:-.15px;margin-bottom:13px}
+.dot{background:var(--file);height:8px;width:8px;box-shadow:none}
+.fileMeta{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+.drop{width:100%;border:1.5px dashed #c6cadd;border-radius:12px;background:#fafbfe;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:186px;padding:24px 18px;color:var(--file);gap:4px}
+.drop:hover,.drop.drag{background:var(--tint);border-color:var(--file)}
+.file-picture{width:49px;height:49px;border-radius:14px;justify-content:center;background:var(--tint);margin-bottom:10px}
+.file-picture svg{width:26px;height:26px;stroke-width:1.65}
+.filename{max-width:100%;font-size:16px;font-weight:600;overflow-wrap:anywhere;letter-spacing:-.25px}
+.hint{font-size:13px;color:var(--muted)}
+.ready .filename{color:var(--ink)}
+.ready .drop{border-style:solid;min-height:132px;padding:18px 36px}
+.ready .file-picture{font-size:11px;font-weight:700;height:31px;width:auto;min-width:54px;border-radius:7px;padding:0 7px;margin-bottom:5px}
+.remove{position:absolute;right:12px;top:47px;width:28px;height:28px;color:var(--muted);border-radius:50%}
+.remove:hover{background:#e5e7f3}
+.swap{position:absolute;left:calc(50% - 18px);top:calc(50% - 1px);border-radius:50%;width:36px;height:36px;color:#56617d}
+.swap:disabled{border-color:transparent;box-shadow:none;color:#98a0b4}
+.swap svg{width:20px;height:20px}
+.form-actions{gap:24px;border-top:1px solid #eaecf3;padding:17px 28px}
+#settings{margin-right:auto}
+#optionCount:not(:empty){background:var(--soft);border-radius:5px;color:var(--accent);padding:2px 6px;font-size:12px}
+#run{min-width:170px}
+.subline{font-size:13px;gap:10px;color:var(--muted);padding:14px 3px}
+.privacy{gap:6px}
+.privacy svg{width:14px;height:14px}
+.teaser{margin:28px 0 0;display:grid;grid-template-columns:1fr 1.3fr;gap:55px;align-items:center;padding:30px 36px;background:linear-gradient(112deg,#efeffc 0%,#f3f5fc 60%,#f0f3fb);border-color:#e1e2f2;box-shadow:none}
+.teaser h2{margin:9px 0;font-size:23px}
+.teaser-copy p{color:#535e75;font-size:15px;max-width:360px}
+.label{color:var(--muted);font-size:11px;font-weight:650;letter-spacing:1.1px;text-transform:uppercase}
+.teaser-copy .label,.text-link{color:var(--accent)}
+.text-link{margin-top:19px}
+.text-link svg{width:16px;height:16px}
+.proof{background:white;border:1px solid #dfe3f2;border-radius:12px;box-shadow:0 3px 7px #2c387908;padding:0 22px}
+.proof>div{padding:13px 0}
+.proof>div+div{border-top:1px solid #e9eaf3}
+.proof p{font:17px/1.5 Georgia,serif;color:#28304a;margin-top:4px}
+mark{padding:2px 3px;color:inherit;border-radius:4px}
+.minus{background:#ffe0e4;color:#992638}
+.plus{background:#d2f3e6;color:#09634c}
+#error,.empty,#truncated{padding:15px 18px;border-radius:10px;margin-top:14px;font-size:14px}
+#error{background:#ffebee;color:#98223b}
+#report{margin-top:29px}
+.report-title{margin-bottom:18px;gap:10px;flex-wrap:wrap}
+.report-title>div,.tools{gap:10px;flex-wrap:wrap}
+.tools .light{min-height:37px;font-size:13px;padding:8px 13px}
+#demoFlag{font-size:12px;font-weight:600;color:var(--accent);background:#e8e6ff;border-radius:6px;padding:3px 8px}
+.summary{display:grid;grid-template-columns:1.12fr 1fr 1fr 1.15fr;padding:22px 0}
+.summary>div{display:flex;flex-direction:column;padding:0 25px;border-left:1px solid #e6e9f0;gap:3px}
+.summary>div:first-child{border:0}
+.summary span,.summary small,#explain,#scopeBody{color:var(--muted);font-size:14px}
+.summary strong{font-size:29px;font-weight:650;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.summary small{font-size:12px}
+.track{border-radius:4px;background:#e7e8f3;height:6px;margin:6px 0}
+.track i{display:block;height:100%;width:0;border-radius:4px;background:var(--accent)}
+#retention{color:var(--accent)}
+#explain{margin:13px 0 25px;line-height:1.65}
+.tabs{gap:6px;flex-wrap:wrap;margin:0 0 15px}
+.tabs button{padding:7px 12px;border-radius:8px;color:var(--muted);font-size:13px;font-weight:600}
+.tabs button:hover{background:#edeef6}
+.tabs button[aria-pressed=true]{background:#e8e6fc;color:#4737ba}
+.finding{margin-bottom:14px;overflow:hidden;border-radius:13px;break-inside:avoid}
+.finding-header{padding:14px 22px;background:#fafbfe;border-bottom:1px solid #e7e9f2;gap:12px}
+.finding-header h3{font-size:14px;line-height:1.45}
+.tag{font-size:12px;padding:3px 9px;border-radius:6px;font-weight:600;white-space:nowrap}
+.changed{background:#fff1ce;color:#795200}
+.structure{background:#e8e6fe;color:#4436a2}
+.comparison{display:grid;grid-template-columns:1fr 1fr}
+.side{min-width:0;padding:17px 22px 21px}
+.side+.side{border-left:1px solid #e7e9f2}
+.side p{margin-top:8px;overflow-wrap:anywhere;white-space:pre-line;line-height:1.7}
+.side .label{letter-spacing:.55px;font-size:11px;overflow-wrap:anywhere}
+.side .absent{font-size:14px;font-style:italic;color:var(--muted)}
+.empty,#truncated{color:var(--muted);background:#fff;border:1px solid var(--line)}
+details{margin-top:20px;border-radius:12px;padding:14px 20px}
+summary{font-size:14px;font-weight:600;cursor:pointer}
+#scopeBody p{margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;text-align:left}
+th,td{padding:8px;border-bottom:1px solid var(--line)}
+footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:36px 0 26px;font-size:12px;color:var(--muted)}
+footer a{color:var(--muted)}
+dialog{background:#fff;color:var(--ink);border:1px solid var(--line);width:min(475px,calc(100% - 28px));padding:25px 27px;border-radius:17px;box-shadow:0 18px 50px #17144922}
+dialog::backdrop{background:#131a3680}
+dialog p{margin:10px 0;color:var(--muted);font-size:15px}
+dialog p.small{font-size:13px}
+dialog h3{margin-top:20px}
+dialog label{display:flex;align-items:center;gap:10px;cursor:pointer;margin:18px 0;font-size:15px}
+dialog input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.dialog-actions{justify-content:flex-end;gap:10px;margin-top:25px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:820px){
+  .wrap{width:calc(100% - 44px)}
+  .nav-actions{gap:15px}.local{display:none}.intro{margin-top:34px}
+  .teaser{gap:25px;padding:24px}.summary>div{padding:0 12px}
+  .summary span{font-size:13px}.summary strong{font-size:26px}
+}
+@media(max-width:650px){
+  .wrap{width:calc(100% - 30px)}.wide{display:none}.brand{font-size:16px;gap:9px;letter-spacing:-.55px}
+  .nav{min-height:60px}.mark{transform:scale(.9)}.nav-actions{gap:12px}
+  .intro{align-items:flex-start;flex-direction:column;gap:12px;margin:28px 0 18px}
+  .intro p{font-size:15px;line-height:1.45}.intro .light{padding:9px 13px;min-height:36px}
+  .pair{flex-direction:column;gap:15px;padding:17px 16px}
+  .upload{width:100%}.upload-title{font-size:14px;margin:0 0 8px}
+  .drop,.ready .drop{display:grid;grid-template-columns:43px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;text-align:left;justify-content:start;min-height:89px;padding:15px}
+  .ready .drop{padding-right:41px}
+  .file-picture,.ready .file-picture{grid-row:span 2;width:43px;min-width:0;height:43px;font-size:10px;margin:0;padding:0}
+  .filename{align-self:end;font-size:14px}.hint{align-self:start;font-size:12px}
+  .fileMeta{margin:0 0 0 5px}.remove{top:calc(50% + 1px);right:9px}
+  .swap{z-index:1;right:17px;left:auto;top:calc(50% - 11px);transform:rotate(90deg);width:30px;height:30px}.swap:disabled{display:none}
+  .form-actions{gap:12px;padding:14px 15px}.form-actions button{font-size:13px}
+  #run{padding:8px 11px;min-width:0;gap:5px}.subline{align-items:flex-start;flex-direction:column;gap:5px;font-size:12px}
+  .teaser{margin-top:12px;grid-template-columns:1fr;padding:20px;gap:18px}.proof{padding:0 14px}.proof p{font-size:16px}
+  .teaser-copy p{font-size:14px}.text-link{margin-top:12px}
+  .report-title{flex-direction:column;align-items:flex-start;gap:14px}.summary{grid-template-columns:1fr 1fr;row-gap:18px;padding:16px 0}
+  .summary>div:nth-child(odd){border:none}.summary>div{padding:0 15px}.summary small{font-size:11px}
+  .tabs{gap:4px}.tabs button{padding:7px 9px;font-size:12px}.comparison{grid-template-columns:1fr}
+  .side+.side{border:0;border-top:1px solid var(--line)}.side,.finding-header{padding:14px 16px}
+  .side p{font-size:15px}#report{margin-top:15px}footer{gap:6px;font-size:11px}
+}
+@media print{
+  :root{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .nav-actions,.intro,.panel,.subline,.tools,.tabs,footer,.teaser,dialog{display:none!important}
+  .wrap{width:100%}.finding,.summary,details{box-shadow:none}
+  .side p{font-size:11pt}.side{padding:12px}.report-title{margin-bottom:14px}
+  .summary>div{padding:0 10px}.summary{grid-template-columns:repeat(4,1fr)}.comparison{grid-template-columns:1fr 1fr}
+}
+#report{scroll-margin-top:30px}
+#reportHeading:focus{outline:none}
+#reportHeading:focus-visible{outline:2px solid #8d82ef;outline-offset:5px}
+.side p{unicode-bidi:plaintext}
+@media(max-width:650px){
+  .pair{gap:24px}
+  .swap{top:calc(50% - 9px);right:20px}
+  .filename{min-width:0}
+  .drop,.ready .drop{grid-template-columns:43px minmax(0,1fr)}
+  .form-actions{flex-wrap:wrap}
+  #settings{gap:5px}
+  #scopeBody{font-size:12px;overflow-wrap:anywhere}
+  th,td{padding:7px 4px}
+}
+@media(max-width:365px){
+  #run{width:100%}.brand{font-size:15px}.nav-actions{gap:8px}
+  .summary>div{padding:0 10px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>Conversion Fidelity Audit</div>
+  <div class="nav-actions">
+    <span class="local"><i></i>Local processing</span>
+    <button type="button" class="plain" id="guide" aria-label="Open guide"><span data-icon="book"></span><span class="wide">Guide</span></button>
+    <a class="plain" href="https://github.com/samthakurs0464-dev/conversion-fidelity-audit" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub"><span data-icon="code"></span><span class="wide">GitHub</span></a>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Compare documents</h1>
+    <p>Check what changed between your original and its export.</p></div>
+    <button class="light" id="example"><span data-icon="flask"></span>Try an example</button>
+  </div>
+  <section class="panel" aria-label="Choose documents">
+    <div class="pair">
+      <div class="upload" id="left">
+        <div class="upload-title"><span class="dot"></span>Original<span class="fileMeta"></span></div>
+        <input type="file" hidden id="input0" accept=".txt,.docx,.epub,.html,.htm,.md,.markdown">
+        <button class="drop" id="pick0" aria-label="Choose original file">
+          <span class="file-picture" data-icon="file"></span>
+          <span class="filename">Choose original file</span><span class="hint">or drop it here</span>
+        </button>
+        <button class="remove" id="remove0" aria-label="Remove original file" hidden><span data-icon="close"></span></button>
+      </div>
+      <button id="swap" class="swap" aria-label="Swap files" title="Swap original and export" disabled><span data-icon="swap"></span></button>
+      <div class="upload" id="right">
+        <div class="upload-title"><span class="dot"></span>Export<span class="fileMeta"></span></div>
+        <input type="file" hidden id="input1" accept=".txt,.docx,.epub,.html,.htm,.md,.markdown">
+        <button class="drop" id="pick1" aria-label="Choose exported file">
+          <span class="file-picture" data-icon="file"></span>
+          <span class="filename">Choose exported file</span><span class="hint">or drop it here</span>
+        </button>
+        <button class="remove" id="remove1" aria-label="Remove exported file" hidden><span data-icon="close"></span></button>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="plain" id="settings"><span data-icon="sliders"></span>Options<span id="optionCount"></span></button>
+      <button class="plain" id="clear" hidden>Clear</button>
+      <button class="primary" id="run" disabled>Compare files<span data-icon="arrow"></span></button>
+    </div>
+  </section>
+  <div class="subline"><span>DOCX, EPUB, MD, HTML, TXT</span><span class="privacy"><span data-icon="lock"></span>Your documents stay on this device.</span></div>
+  <div role="alert" id="error" hidden></div>
+  <div id="status" role="status" class="sr-only"></div>
+  <noscript>Enable JavaScript to compare documents locally or use the Python package.</noscript>
+  <section id="teaser" class="teaser">
+    <div class="teaser-copy"><span class="label">Example comparison</span>
+      <h2>Spot a changed number</h2>
+      <p>A conversion can preserve an entire paragraph and still change a single figure.</p>
+      <button class="text-link" id="loadExample">Explore the sample report<span data-icon="arrow"></span></button>
+    </div>
+    <div class="proof">
+      <div><span class="label">Original · Markdown</span><p>We recorded <mark class="minus">48</mark> nests along the western shore before dusk.</p></div>
+      <div><span class="label">Export · HTML</span><p>We recorded <mark class="plus">24</mark> nests along the western shore before dusk.</p></div>
+    </div>
+  </section>
+  <section id="report" hidden aria-label="Comparison results">
+    <div class="report-title">
+      <div><h2 tabindex="-1" id="reportHeading">Comparison</h2><span id="demoFlag" hidden>Example</span></div>
+      <div class="tools">
+        <button class="light" id="print"><span data-icon="print"></span>Print</button>
+        <button class="light" id="download"><span data-icon="download"></span>Export JSON</button>
+      </div>
+    </div>
+    <div class="summary">
+      <div><span>Source retained</span><strong id="retention"></strong><div class="track"><i id="fill"></i></div></div>
+      <div><span>Missing tokens</span><strong id="missing"></strong><small id="sourceCount"></small></div>
+      <div><span>Added tokens</span><strong id="added"></strong><small id="exportCount"></small></div>
+      <div><span>Structure findings</span><strong id="structures"></strong><small id="checks"></small></div>
+    </div>
+    <p id="explain"></p>
+    <div class="tabs" aria-label="Filter findings" role="group">
+      <button data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="removed" aria-pressed="false">Removed</button>
+      <button data-filter="added" aria-pressed="false">Added</button>
+      <button data-filter="changed" aria-pressed="false">Changed</button>
+      <button data-filter="structure" aria-pressed="false">Structure</button>
+    </div>
+    <div id="findings"></div>
+    <div id="truncated" hidden>Showing the first 200 text regions. Compare smaller sections to inspect additional edits.</div>
+    <details id="scope"><summary>Coverage and limitations</summary><div id="scopeBody"></div></details>
+  </section>
+  <footer>Conversion Fidelity Audit 0.2.0 <span>·</span> MIT license <span>·</span> <a href="https://github.com/samthakurs0464-dev/conversion-fidelity-audit/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem</a></footer>
+</main>
+<dialog id="optionsDialog" aria-labelledby="optionsTitle">
+  <form method="dialog">
+    <div class="dialog-title"><h2 id="optionsTitle">Comparison options</h2><button value="cancel" class="plain" aria-label="Close options"><span data-icon="close"></span></button></div>
+    <p>By default, every supported difference is shown.</p>
+    <label><input type="checkbox" id="ignoreTitle">Skip marked EPUB title pages</label>
+    <label><input type="checkbox" id="ignoreCase">Ignore case in text</label>
+    <label><input type="checkbox" id="ignorePunct">Ignore punctuation in text</label>
+    <div class="dialog-actions"><button class="light" value="cancel">Cancel</button><button class="primary" value="save">Apply options</button></div>
+  </form>
+</dialog>
+<dialog id="guideDialog" aria-labelledby="guideTitle">
+  <form method="dialog">
+    <div class="dialog-title"><h2 id="guideTitle">Reading a comparison</h2><button class="plain" aria-label="Close guide"><span data-icon="close"></span></button></div>
+    <p>Choose the original first and the converted file second. You can also drop two files at once, then swap them if needed.</p>
+    <h3>What counts as a change?</h3>
+    <p>Tokens are words, individual Han characters, or punctuation. Retention counts how many source tokens still occur in the export, including repetitions. Reordered words, added passages or changed links can still need review at 100%.</p>
+    <h3>What do the highlights mean?</h3>
+    <p>Rose marks text in the original. Green marks text in the export. A move may appear as a removal and an addition. Excerpts show nearby text for context.</p>
+    <h3>What is covered?</h3>
+    <p>Use trusted DOCX, unencrypted EPUB, Markdown, HTML or UTF-8 text files. The app compares extracted text and supported structures. Check layout, images and equations manually. For text-layer PDFs and batch processing, use the <a href="https://github.com/samthakurs0464-dev/conversion-fidelity-audit/blob/main/docs/guide.md" target="_blank" rel="noopener noreferrer">Python guide</a>.</p>
+    <p>Files are processed in memory. Clear removes them from this page. Exported reports and printouts may contain private information.</p>
+    <div class="dialog-actions"><button class="primary">Got it</button></div>
+  </form>
+</dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+  <form method="dialog">
+    <div class="dialog-title"><h2 id="exportTitle">Export JSON</h2><button value="cancel" class="plain" aria-label="Close export"><span data-icon="close"></span></button></div>
+    <p>Includes counts, findings, locations and comparison options. File names are omitted.</p>
+    <label><input type="checkbox" id="includeText">Include text excerpts and link targets</label>
+    <p class="small">Only enable this if the recipient may see document content.</p>
+    <div class="dialog-actions"><button class="light" value="cancel">Cancel</button><button class="primary" value="export"><span data-icon="download"></span>Download</button></div>
+  </form>
+</dialog>
+<script>
+/* Local document readers. No document markup is attached to the live page. */
+const MiB = 1024 * 1024;
+const MAX_CONTENT = 8_000_000;
+const MAX_TOKENS = 300_000;
+const decoder = new TextDecoder('utf-8', {fatal: true});
+
+function decode(data) {
+  let text;
+  try { text = decoder.decode(data); }
+  catch { throw new Error('This text uses an unsupported encoding. Export as UTF-8 and try again.'); }
+  if (text.includes('\0')) throw new Error('This document contains binary data where text was expected.');
+  return text;
+}
+
+function parseXML(text) {
+  text = text.replace(/<!DOCTYPE\s+html\s*>/gi, '');
+  if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(text)) throw new Error('Unsupported document declaration.');
+  const xml = new DOMParser().parseFromString(text, 'application/xml');
+  if (xml.querySelector('parsererror')) throw new Error('This document contains malformed XML.');
+  return xml;
+}
+
+const crcTable = Uint32Array.from({length: 256}, (_, n) => {
+  for (let i = 0; i < 8; i++) n = (n & 1) ? (n >>> 1) ^ 0xedb88320 : n >>> 1;
+  return n >>> 0;
+});
+
+function crc32(bytes) {
+  let n = 0xffffffff;
+  for (const b of bytes) n = (n >>> 8) ^ crcTable[(n ^ b) & 255];
+  return (n ^ 0xffffffff) >>> 0;
+}
+
+// Only read ordinary, single-volume stored/deflated members requested by a reader.
+function openArchive(buffer) {
+  const raw = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+  const u16 = i => view.getUint16(i, true);
+  const u32 = i => view.getUint32(i, true);
+  const bad = () => { throw new Error('The file is damaged or uses an unsupported ZIP layout.'); };
+  let end = raw.length - 22;
+  const floor = Math.max(0, end - 65535);
+  for (; end >= floor; end--) {
+    if (u32(end) === 0x06054b50 && end + 22 + u16(end + 20) === raw.length) break;
+  }
+  if (end < floor || u16(end + 4) || u16(end + 6) || u16(end + 8) !== u16(end + 10)) bad();
+  const count = u16(end + 10);
+  let at = u32(end + 16);
+  if (count > 10000 || at + u32(end + 12) !== end) bad();
+  let remaining = 100 * MiB, total = 0;
+  const entries = new Map();
+  for (let n = 0; n < count; n++) {
+    if (at + 46 > end || u32(at) !== 0x02014b50) bad();
+    const length = u16(at + 28), size = u32(at + 24);
+    total += size;
+    if (total > 100 * MiB) throw new Error('Expanded archive exceeds 100 MiB.');
+    if (u16(at + 8) & 1) throw new Error('Encrypted documents are unsupported.');
+    const name = decode(raw.subarray(at + 46, at + 46 + length));
+    if (entries.has(name)) bad();
+    entries.set(name, {
+      method: u16(at + 10), crc: u32(at + 16), compressed: u32(at + 20),
+      size, local: u32(at + 42)
+    });
+    at += 46 + length + u16(at + 30) + u16(at + 32);
+  }
+  if (at !== end) bad();
+  async function xml(name) {
+    if (!entries.has(name)) throw new Error('A required document part is missing.');
+    const {method, crc, compressed, size, local} = entries.get(name);
+    if (size > 12 * MiB || size > remaining) throw new Error('The document exceeds the XML read limit.');
+    remaining -= size;
+    if (local + 30 > end || u32(local) !== 0x04034b50 || u16(local + 8) !== method) bad();
+    const start = local + 30 + u16(local + 26) + u16(local + 28);
+    if (start + compressed > end) bad();
+    const data = raw.subarray(start, start + compressed);
+    let result;
+    if (method === 0) result = data;
+    else if (method === 8) {
+      let unzip;
+      try { unzip = new DecompressionStream('deflate-raw'); }
+      catch { throw new Error('Update your browser to open DOCX and EPUB archives, or use the Python tool.'); }
+      const reader = new Blob([data]).stream().pipeThrough(unzip).getReader();
+      result = new Uint8Array(size);
+      let offset = 0;
+      for (;;) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        if (offset + value.length > size) {
+          await reader.cancel();
+          bad();
+        }
+        result.set(value, offset);
+        offset += value.length;
+      }
+      if (offset !== size) bad();
+    } else bad();
+    if (result.length !== size || crc32(result) !== crc) bad();
+    return parseXML(decode(result));
+  }
+  return {xml, has: name => entries.has(name)};
+}
+
+function resolvePart(base, relative) {
+  const decoded = decodeURIComponent(relative.split(/[?#]/)[0]);
+  if (!decoded || /^[a-z][a-z0-9+.-]*:|^\/|\\|\0/i.test(decoded)) {
+    throw new Error('Expected a local EPUB document part.');
+  }
+  const path = base ? base.split('/').slice(0, -1) : [];
+  for (const part of decoded.split('/')) {
+    if (part === '..') {
+      if (!path.length) throw new Error('Invalid EPUB path.');
+      path.pop();
+    } else if (part && part !== '.') path.push(part);
+  }
+  return path.join('/');
+}
+
+function makeDoc(format, structured = true) {
+  return {
+    format, blocks: [], length: 0, warnings: new Set(), links: [], headings: [], notes: [],
+    counts: structured ? {headings: 0, external_links: 0, tables: 0, note_refs: 0,
+                          image_refs: 0, equations: 0} : {},
+    add(label, text, level = 0) {
+      const value = text.trim().replace(/\s+/gu, ' ');
+      if (!value) return;
+      this.length += value.length;
+      if (this.length > MAX_CONTENT || this.blocks.length >= 100000) {
+        throw new Error('Extracted text exceeds the block or character limit.');
+      }
+      this.blocks.push({label, value});
+      if (level) {
+        this.counts.headings++;
+        this.headings.push({level, value});
+      }
+    },
+    link(url) {
+      if (/^(?:https?:\/\/|mailto:|\/\/)/i.test(url.trim())) {
+        this.links.push(url.trim());
+        this.counts.external_links++;
+      }
+    }
+  };
+}
+
+const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const M = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
+const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+const E = 'http://www.idpf.org/2007/ops';
+const findAll = (node, ns, name) => Array.from(node.getElementsByTagNameNS(ns, name));
+const first = (node, ns, name) => node.getElementsByTagNameNS(ns, name)[0];
+const wordVal = node => node?.getAttributeNS(W, 'val') || '';
+const ignoredWord = new Set(['del', 'moveFrom', 'txbxContent', 'pict']);
+
+function wordText(root) {
+  const parts = [];
+  function collect(n) {
+    if (n.namespaceURI === W) {
+      if (ignoredWord.has(n.localName)) return;
+      if (n.localName === 't') { parts.push(n.textContent); return; }
+      if (['tab', 'br', 'cr', 'p'].includes(n.localName)) parts.push(' ');
+    }
+    for (const item of n.children) collect(item);
+  }
+  collect(root);
+  return parts.join('').trim();
+}
+
+async function word(archive) {
+  const doc = makeDoc('docx'), rels = new Map(), levels = new Map();
+  const body = first(await archive.xml('word/document.xml'), W, 'body');
+  if (!body) throw new Error('Word document body is missing.');
+  if (archive.has('word/styles.xml')) {
+    for (const s of findAll(await archive.xml('word/styles.xml'), W, 'style')) {
+      const key = s.getAttributeNS(W, 'styleId');
+      const name = wordVal(first(s, W, 'name')).match(/^heading\s*([1-9])$/i);
+      const lv = wordVal(first(s, W, 'outlineLvl'));
+      if (/^[0-8]$/.test(lv)) levels.set(key, Number(lv) + 1);
+      else if (name) levels.set(key, Number(name[1]));
+    }
+  }
+  const relPath = 'word/_rels/document.xml.rels';
+  if (archive.has(relPath)) {
+    for (const rel of (await archive.xml(relPath)).documentElement.children) {
+      if (rel.getAttribute('TargetMode') === 'External' && rel.getAttribute('Type')?.endsWith('/hyperlink')) {
+        rels.set(rel.getAttribute('Id'), rel.getAttribute('Target') || '');
+      }
+    }
+  }
+  let number = 0;
+  const noteKeys = [];
+  function walk(node) {
+    const tag = node.localName;
+    if (node.namespaceURI === W) {
+      if (['txbxContent', 'pict', 'altChunk', 'instrText'].includes(tag)) {
+        doc.warnings.add('Some Word content lies outside the supported checks, such as fields or text boxes.');
+      }
+      if (ignoredWord.has(tag)) return;
+      if (tag === 'p') {
+        const style = wordVal(first(node, W, 'pStyle'));
+        const lv = wordVal(first(node, W, 'outlineLvl'));
+        const level = /^[0-8]$/.test(lv) ? Number(lv) + 1 : lv === '9' ? 0 :
+          levels.get(style) || Number(style.match(/^heading([1-9])$/i)?.[1] || 0);
+        doc.add('Paragraph ' + (++number), wordText(node), level);
+      } else if (tag === 'hyperlink' && node.hasAttributeNS(R, 'id')) {
+        const target = rels.get(node.getAttributeNS(R, 'id'));
+        if (target) doc.link(target);
+        else doc.warnings.add('A Word link destination could not be resolved.');
+      } else if (tag === 'tbl') doc.counts.tables++;
+      else if (tag === 'footnoteReference' || tag === 'endnoteReference') {
+        doc.counts.note_refs++;
+        noteKeys.push(tag.replace('Reference', '') + '/' + node.getAttributeNS(W, 'id'));
+      }
+    } else if (node.namespaceURI === A && tag === 'blip') doc.counts.image_refs++;
+    else if (node.namespaceURI === M && tag === 'oMath') doc.counts.equations++;
+    for (const child of node.children) walk(child);
+  }
+  walk(body);
+  if (noteKeys.length) {
+    const bodies = new Map();
+    for (const type of ['footnote', 'endnote']) {
+      const file = 'word/' + type + 's.xml';
+      if (archive.has(file)) {
+        for (const n of findAll(await archive.xml(file), W, type)) {
+          bodies.set(type + '/' + n.getAttributeNS(W, 'id'), wordText(n));
+        }
+      }
+    }
+    for (const key of noteKeys) {
+      if (bodies.has(key)) doc.notes.push(bodies.get(key));
+      else doc.warnings.add('A referenced note could not be read.');
+    }
+  }
+  doc.warnings.add('DOCX uses main body paragraphs and tables. Headers, footers and tracked deletions are excluded.');
+  return doc;
+}
+
+const blocks = new Set(('address article aside blockquote br caption dd details div dl dt figcaption figure ' +
+  'footer form h1 h2 h3 h4 h5 h6 header hr li main ol p pre section summary table tbody td th thead tr ul').split(' '));
+const excluded = new Set('head script style template nav noscript iframe svg'.split(' '));
+
+function markup(root, doc, prefix, opts) {
+  let text = [], number = 0, level = 0;
+  function flush() {
+    const s = text.join('').trim();
+    if (s) doc.add(prefix + ' block ' + (++number), s, level);
+    text = [];
+  }
+  function walk(n, noteParts = null) {
+    if (n.nodeType === 3 || n.nodeType === 4) {
+      (noteParts || text).push(n.nodeValue);
+      return;
+    }
+    if (n.nodeType !== 1 && n.nodeType !== 11) return;
+    const tag = n.localName?.toLowerCase();
+    const role = n.getAttribute?.('role');
+    const types = (n.getAttributeNS?.(E, 'type') || n.getAttribute?.('epub:type') || '').split(/\s+/);
+    if (opts.ignoreTitle && doc.format === 'epub' && types.includes('titlepage')) {
+      doc.warnings.add('An explicitly marked EPUB title page was skipped.');
+      return;
+    }
+    if (tag === 'svg') doc.warnings.add('Inline SVG contents are excluded.');
+    if (excluded.has(tag) || n.hasAttribute?.('hidden') || role === 'doc-backlink') return;
+    if (tag === 'math') { doc.counts.equations++; return; }
+    if (tag === 'a' && (role === 'doc-noteref' || types.includes('noteref'))) {
+      doc.counts.note_refs++;
+      return;
+    }
+    if (!noteParts && (['doc-footnote','doc-endnote'].includes(role) ||
+        types.some(t => t === 'footnote' || t === 'endnote'))) {
+      flush();
+      const parts = [];
+      for (const c of n.childNodes) walk(c, parts);
+      doc.notes.push(parts.join('').trim());
+      return;
+    }
+    const block = blocks.has(tag);
+    if (noteParts) {
+      if (block) noteParts.push(' ');
+      for (const c of n.childNodes) walk(c, noteParts);
+      if (block) noteParts.push(' ');
+      return;
+    }
+    if (block) flush();
+    const heading = /^h[1-6]$/.test(tag);
+    if (heading) level = Number(tag[1]);
+    if (tag === 'table') doc.counts.tables++;
+    if (tag === 'img') doc.counts.image_refs++;
+    if (tag === 'a') doc.link(n.getAttribute('href') || '');
+    for (const c of n.childNodes) walk(c);
+    if (block) flush();
+    if (heading) level = 0;
+  }
+  walk(root);
+  flush();
+}
+
+async function epub(archive, opts) {
+  const doc = makeDoc('epub');
+  if (archive.has('META-INF/encryption.xml')) throw new Error('EPUBs with encryption metadata are unsupported.');
+  const container = await archive.xml('META-INF/container.xml');
+  const roots = findAll(container, '*', 'rootfile');
+  if (roots.length !== 1) throw new Error('Expected one EPUB package.');
+  const opf = resolvePart('', roots[0].getAttribute('full-path') || '');
+  const pkg = await archive.xml(opf);
+  const manifest = first(pkg, '*', 'manifest'), spine = first(pkg, '*', 'spine');
+  if (!manifest || !spine) throw new Error('Missing EPUB reading order or manifest.');
+  const items = new Map();
+  for (const entry of manifest.children) {
+    if (entry.localName !== 'item') continue;
+    const id = entry.getAttribute('id');
+    if (!id || items.has(id)) throw new Error('Missing or duplicate EPUB item ID.');
+    items.set(id, entry);
+  }
+  let number = 0;
+  for (const entry of spine.children) {
+    if (entry.localName !== 'itemref') continue;
+    number++;
+    const item = items.get(entry.getAttribute('idref'));
+    if (!item) throw new Error('Broken EPUB reading order reference.');
+    if (entry.getAttribute('linear') === 'no' || (item.getAttribute('properties') || '').split(/\s+/).includes('nav')) {
+      doc.warnings.add('Skipped navigation or non-linear EPUB content.');
+      continue;
+    }
+    if (item.getAttribute('media-type') !== 'application/xhtml+xml') {
+      throw new Error('Expected XHTML chapters in this EPUB.');
+    }
+    const path = resolvePart(opf, item.getAttribute('href') || '');
+    const body = first(await archive.xml(path), 'http://www.w3.org/1999/xhtml', 'body');
+    if (!body) throw new Error('An EPUB chapter is missing its XHTML body.');
+    markup(body, doc, 'Spine ' + number + ' ·', opts);
+  }
+  doc.warnings.add('EPUB uses linear XHTML in reading order. CSS and layout are excluded.');
+  return doc;
+}
+
+// Template contents live in an inert document and are never mounted or rendered.
+function inertHTML(text) {
+  const template = document.createElement('template');
+  template.innerHTML = text;
+  return template.content;
+}
+
+function markdown(text) {
+  const doc = makeDoc('md'), lines = text.split(/\r\n?|\n/), refs = new Map();
+  delete doc.counts.equations;
+  const destination = /^\s{0,3}\[([^^\]][^\]]*)\]:\s*<?([^\s>]+)>?/;
+  for (const s of lines) {
+    const m = s.match(destination);
+    if (m) refs.set(m[1].toLowerCase(), m[2]);
+  }
+  function inline(value) {
+    return value.split(/(\x60+[^\x60\n]*\x60+)/).map((s, i) => {
+      if (i % 2) return s.replace(/^\x60+|\x60+$/g, '');
+      return s.replace(/\[\^[^\]]+\]/g, () => { doc.counts.note_refs++; return ''; })
+        .replace(/(!?)\[([^\]\n]*)\](?:\(([^)\s]*)(?:\s+"[^"]*")?\)|\[([^\]]*)\])/g,
+          (_, image, label, url, ref) => {
+            if (image) { doc.counts.image_refs++; return ''; }
+            doc.link((url || refs.get((ref || label).toLowerCase()) || '').replace(/^<|>$/g, ''));
+            return label;
+          })
+        .replace(/<(https?:\/\/[^>\s]+|mailto:[^>\s]+)>/g, (_, url) => { doc.link(url); return url; })
+        .replace(/(\*{1,3}|~~)(?=\S)(.+?)\1/g, '$2')
+        .replace(/(?<!\w)(_{1,3})(?=\S)(.+?)\1(?!\w)/g, '$2')
+        .replace(/\\([\\*_{}\[\]()#+.!>\-])/g, '$1')
+        .replace(/&(?:#\d+|#x[\da-f]+|[a-z]\w*);/gi, x => inertHTML(x).textContent);
+    }).join('');
+  }
+  let fence = '', table = false;
+  for (let i = 0; i < lines.length; i++) {
+    const label = 'Line ' + (i + 1), next = lines[i + 1] || '';
+    let line = lines[i], m, level = 0;
+    if (fence) {
+      if (line.trim().length >= fence.length && [...line.trim()].every(x => x === fence[0])) fence = '';
+      else doc.add(label, line);
+      continue;
+    }
+    if ((m = line.match(/^ {0,3}(\x60{3,}|~{3,})/))) { fence = m[1]; continue; }
+    if ((m = line.match(/^\s{0,3}\[\^([^\]]+)\]:\s*(.*)$/))) { doc.notes.push(m[2]); continue; }
+    if (destination.test(line)) continue;
+    if (line.includes('|') && /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(next)) {
+      doc.counts.tables++;
+      table = true;
+      i++;
+    } else if (!line.includes('|')) table = false;
+    if (table) {
+      for (const cell of line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/)) doc.add(label, inline(cell));
+      continue;
+    }
+    line = line.replace(/^ {0,3}(?:>\s?)+/, '');
+    if ((m = line.match(/^ {0,3}(#{1,6})\s+(.*)/))) {
+      level = m[1].length;
+      line = m[2].replace(/\s+#+\s*$/, '');
+    } else if (line.trim() && /^ {0,3}(?:=+|-+)\s*$/.test(next)) {
+      level = next.trim()[0] === '=' ? 1 : 2;
+      i++;
+    } else if (/^ {0,3}(?:-{3,}|_{3,}|\*{3,})\s*$/.test(line)) continue;
+    else line = line.replace(/^\s*(?:[-+*]|\d+[.)])\s+/, '');
+    doc.add(label, inline(line), level);
+  }
+  if (fence) doc.warnings.add('The final Markdown code block has no closing fence.');
+  doc.warnings.add('Markdown is a subset. Nested markup, raw HTML and multiline notes can differ.');
+  return doc;
+}
+
+const extensions = ['docx','epub','txt','md','markdown','htm','html'];
+function extension(file) { return file.name.toLowerCase().split('.').pop(); }
+
+async function readDocument(file, opts) {
+  const type = extension(file);
+  if (type === 'pdf') throw new Error('Use the Python tool with its PDF extra for text-layer PDFs.');
+  if (!extensions.includes(type)) throw new Error('Choose DOCX, EPUB, Markdown, HTML or a plain text file.');
+  const archive = type === 'docx' || type === 'epub';
+  if (file.size > (archive ? 100 * MiB : MAX_CONTENT)) {
+    throw new Error(archive ? 'Archive exceeds 100 MiB.' : 'Text or markup file exceeds 8 MB.');
+  }
+  const bytes = await file.arrayBuffer();
+  if (archive) {
+    const zip = openArchive(bytes);
+    return type === 'docx' ? word(zip) : epub(zip, opts);
+  }
+  const text = decode(bytes);
+  if (type === 'md' || type === 'markdown') return markdown(text);
+  if (type === 'html' || type === 'htm') {
+    const doc = makeDoc('html');
+    // Parse inertly. A template omits the head/body wrappers, so strip head metadata first.
+    const body = text.replace(/<head(?:\s[^>]*)?>[\s\S]*?<\/head\s*>/i, '');
+    markup(inertHTML(body), doc, 'HTML', opts);
+    doc.warnings.add('HTML checks ignore navigation, scripts, hidden elements and CSS styling.');
+    return doc;
+  }
+  const doc = makeDoc('txt', false);
+  text.split(/\r\n?|\n/).forEach((line, i) => doc.add('Line ' + (i + 1), line));
+  doc.warnings.add('Plain text has no structural inventory.');
+  return doc;
+}
+/* Text evidence uses offsets into extracted text so punctuation stays readable. */
+const wordPattern = /\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{M}\p{N}_])+|[^\s]/gu;
+function* words(text, options) {
+  for (const m of text.matchAll(wordPattern)) {
+    if (options.ignorePunct && /^\p{P}$/u.test(m[0]) && m[0] !== '_') continue;
+    const word = m[0].normalize('NFC');
+    yield [options.ignoreCase ? word.toLowerCase() : word, m.index, m.index + m[0].length];
+  }
+}
+
+function stream(doc, options) {
+  const terms = [], starts = [], ends = [], labels = [], segments = [];
+  let offset = 0;
+  for (const block of doc.blocks) {
+    segments.push(block.value);
+    for (const [word, start, stop] of words(block.value, options)) {
+      if (terms.length >= MAX_TOKENS) throw new Error('This document exceeds 300,000 tokens.');
+      terms.push(word);
+      starts.push(offset + start);
+      ends.push(offset + stop);
+      labels.push(block.label);
+    }
+    offset += block.value.length + 1;
+  }
+  if (!terms.length) throw new Error('No supported body text found. Check both files and comparison options.');
+  return {terms, starts, ends, labels, text: segments.join('\n')};
+}
+
+function orderedWindows(a, b) {
+  const width = 8;
+  if (a.length * b.length <= 350000) return [];
+  const windows = new Map(), hits = new Map(), tails = [], chain = [];
+  const key = (array, index) => array.slice(index, index + width).join('\0');
+  for (let i = 0; i + width <= a.length; i += width) {
+    const k = key(a, i);
+    windows.set(k, windows.has(k) ? -1 : i);
+  }
+  for (let j = 0; j + width <= b.length; j++) {
+    const i = windows.get(key(b, j));
+    if (i >= 0) hits.set(i, hits.has(i) ? -1 : j);
+  }
+  for (const [i, j] of Array.from(hits).sort((x, y) => x[0] - y[0])) {
+    if (j < 0) continue;
+    let l = 0, r = tails.length;
+    while (l < r) {
+      const mid = (l + r) >>> 1;
+      if (tails[mid] < j) l = mid + 1;
+      else r = mid;
+    }
+    tails[l] = j;
+    chain[l] = {i, j, prev: chain[l - 1]};
+  }
+  const result = [];
+  for (let item = chain.at(-1); item; item = item.prev) result.push([item.i, item.j]);
+  let last = -width;
+  return result.reverse().filter(pair => {
+    if (pair[1] < last + width) return false;
+    last = pair[1];
+    return true;
+  });
+}
+
+// Use exact local longest-common-subsequence edits inside small gaps only.
+function edits(a, b) {
+  let i = 0, j = 0, budget = 4000000;
+  const results = [];
+  while (i < a.length && j < b.length && a[i] === b[j]) { i++; j++; }
+  if (i === a.length && j === b.length) return results;
+  const anchors = orderedWindows(a.slice(i), b.slice(j)).map(([x,y]) => [x+i,y+j]);
+  anchors.push([a.length, b.length]);
+  for (const [x, y] of anchors) {
+    let p = x, q = y;
+    while (i < p && j < q && a[i] === b[j]) { i++; j++; }
+    while (i < p && j < q && a[p-1] === b[q-1]) { p--; q--; }
+    const u = p-i, v = q-j, cost = u*v;
+    if (u || v) {
+      if (!u || !v || cost > Math.min(budget, 350000)) {
+        results.push([i,p,j,q,Boolean(cost)]);
+      } else {
+        budget -= cost;
+        const cols = v+1, dp = new Uint32Array((u+1)*cols);
+        for (let l = u-1; l >= 0; l--) {
+          for (let r = v-1; r >= 0; r--) {
+            const k = l*cols+r;
+            dp[k] = a[i+l] === b[j+r] ? 1+dp[k+cols+1] : Math.max(dp[k+cols], dp[k+1]);
+          }
+        }
+        let l = 0, r = 0;
+        while (l < u || r < v) {
+          if (l < u && r < v && a[i+l] === b[j+r]) { l++; r++; continue; }
+          const l0 = l, r0 = r;
+          while (l < u || r < v) {
+            if (l < u && r < v && a[i+l] === b[j+r]) break;
+            const k = l*cols+r;
+            if (l < u && (r === v || dp[k+cols] >= dp[k+1])) l++;
+            else r++;
+          }
+          results.push([i+l0,i+l,j+r0,j+r,false]);
+        }
+      }
+    }
+    i = x+8;
+    j = y+8;
+  }
+  // If either end can use the same punctuation, highlight the full sentence.
+  results.forEach((part, k) => {
+    const [l,p,r,q] = part;
+    const next = results[k+1];
+    if ((l === p || r === q) && p < (next?.[0] ?? a.length) && q < (next?.[2] ?? b.length)
+        && a[l] === b[r] && /^[.!?。！？।]$/u.test(a[l])) {
+      for (let t = 0; t < 4; t++) part[t]++;
+    }
+  });
+  return results;
+}
+
+function evidence(s, start, end) {
+  const n = s.terms.length;
+  const head = start < n ? s.starts[start] : s.text.length;
+  const tail = start === end ? head : s.ends[end-1];
+  const first = s.labels[start], last = s.labels[end-1];
+  const location = start === end ? '' : first === last ? first : first + ' – ' + last;
+  const beforeIndex = Math.max(0, start-10), afterIndex = Math.min(n-1, end+9);
+  const clipped = end-start > 60 || tail-head > 600;
+  return {
+    start, end, location,
+    before: (beforeIndex > 0 ? '… ' : '') + s.text.slice(Math.max(head-150, s.starts[beforeIndex]), head),
+    excerpt: s.text.slice(head, Math.min(tail, head+600, s.ends[Math.min(n-1,start+59)])) + (clipped ? ' …' : ''),
+    after: s.text.slice(tail, Math.min(tail+150, s.ends[afterIndex])) + (afterIndex < n-1 ? ' …' : '')
+  };
+}
+
+const featureNames = {
+  headings:'Headings', image_refs:'Image references', external_links:'External links',
+  note_refs:'Note references', tables:'Tables', equations:'Equations', note_bodies:'Note text'
+};
+
+function structures(a,b,opts) {
+  const common = Object.keys(a.counts).filter(key => key in b.counts);
+  const counts = common.map(key => ({key, source:a.counts[key], output:b.counts[key]}));
+  const changes = [];
+  if (!common.length) return {counts, changes};
+  const norm = value => Array.from(words(value, opts), w => w[0]).join(' ');
+  const views = {
+    headings: d => d.headings.map(h => 'H' + h.level + ' · ' + norm(h.value)),
+    external_links: d => d.links,
+    note_bodies: d => d.notes.map(norm)
+  };
+  for (const {key,source,output} of counts) {
+    if (source !== output) changes.push({key, label:featureNames[key] + ' · count', source, output});
+  }
+  for (const [key, get] of Object.entries(views)) {
+    const left = get(a), right = get(b);
+    let i = 0;
+    while (i < left.length && i < right.length && left[i] === right[i]) i++;
+    if (i < left.length || i < right.length) {
+      changes.push({key, label:featureNames[key] + ' · first difference at item ' + (i+1),
+        item:i+1, source:left[i]?.slice(0,500) ?? null, output:right[i]?.slice(0,500) ?? null});
+    }
+  }
+  return {counts, changes};
+}
+
+function compareDocuments(source, output, options) {
+  const a = stream(source, options), b = stream(output, options);
+  const balance = new Map();
+  for (const t of a.terms) balance.set(t, (balance.get(t) || 0)+1);
+  let matched = 0;
+  for (const t of b.terms) {
+    const n = balance.get(t) || 0;
+    if (n > 0) { matched++; balance.set(t, n-1); }
+  }
+  const all = edits(a.terms,b.terms);
+  const changes = all.slice(0,200).map(([l,p,r,q,coarse]) => ({
+    kind:l === p ? 'added' : r === q ? 'removed' : 'changed', coarse,
+    source:evidence(a,l,p), output:evidence(b,r,q)
+  }));
+  const structure = structures(source,output,options);
+  const warnings = [...new Set([...source.warnings,...output.warnings])];
+  return {
+    schema:'conversion-audit/browser-1', sourceFormat:source.format, outputFormat:output.format,
+    options, sourceTokens:a.terms.length, outputTokens:b.terms.length,
+    missing:a.terms.length-matched, added:b.terms.length-matched,
+    retention:100*matched/a.terms.length, reviewNeeded:Boolean(all.length || structure.changes.length),
+    totalChanges:all.length, truncated:all.length > changes.length, changes, structure, warnings
+  };
+}
+
+function exportable(report, includeText) {
+  const clone = JSON.parse(JSON.stringify(report));
+  clone.containsExcerpts = includeText;
+  if (!includeText) {
+    for (const change of clone.changes) {
+      for (const side of [change.source,change.output]) {
+        delete side.excerpt;
+        delete side.before;
+        delete side.after;
+      }
+    }
+    for (const item of clone.structure.changes) {
+      if (item.item) { delete item.source; delete item.output; }
+    }
+  }
+  return clone;
+}
+const demoInput = ["# Field notes from the coast\n\nWe recorded 48 nests along the western shore before dusk.\n\nA second observer checked each marker at low tide.\n\n## Survey method\n\nEach count was logged in the [field register](https://example.org/register) and checked again in July.\n\nNext season, the team will return to the same markers.\n", "\u003c!doctype html>\n\u003chtml lang=\"en\">\u003chead>\u003ctitle>Field notes\u003c/title>\u003c/head>\n\u003cbody>\n\u003ch1>Field notes from the coast\u003c/h1>\n\u003cp>We recorded 24 nests along the western shore before dusk.\u003c/p>\n\u003ch3>Survey method\u003c/h3>\n\u003cp>Each count was logged in the \u003ca href=\"https://example.org/archive\">field register\u003c/a> and checked again in July.\u003c/p>\n\u003cp>Next season, the team will return to the same markers.\u003c/p>\n\u003cp>Appendix available on request.\u003c/p>\n\u003c/body>\u003c/html>\n"];
+/* UI. All document content is rendered as text nodes. */
+const $ = id => document.getElementById(id);
+const paths = {
+  book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  code: 'M7 7l-5 5 5 5m10-10 5 5-5 5M14 3l-4 18',
+  flask: 'M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10',
+  file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6v6h6M9 15h6m-3-3v6',
+  close: 'M6 6l12 12M18 6 6 18',
+  swap: 'M3 8h18l-4-4M21 16H3l4 4',
+  sliders: 'M3 6h3m4 0h11M3 12h11m4 0h3M3 18h4m4 0h10M6 4v4m4-4v4m4 2v4m4-4v4M7 16v4m4-4v4',
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  lock: 'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
+  print: 'M7 8V3h10v5M7 17H3V9h18v8h-4M7 14h10v7H7zM17 11h1',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'
+};
+function drawIcon(container) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', paths[container.dataset.icon]);
+  svg.append(path);
+  container.replaceChildren(svg);
+}
+document.querySelectorAll('[data-icon]').forEach(drawIcon);
+function el(tag, cls, value) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (value !== undefined) n.textContent = value;
+  return n;
+}
+const number = n => n.toLocaleString('en-US');
+const emptyOptions = () => ({ignoreTitle:false, ignoreCase:false, ignorePunct:false});
+const files = [null,null], areas = [$('left'), $('right')];
+let options = emptyOptions(), report = null, demo = false, generation = 0, filter = 'all';
+
+function showError(message) {
+  $('error').hidden = !message;
+  $('error').textContent = message;
+}
+
+function invalidate() {
+  generation++;
+  report = null;
+  $('report').hidden = true;
+  $('report').removeAttribute('aria-busy');
+  $('findings').replaceChildren();
+  $('scopeBody').replaceChildren();
+  $('status').textContent = '';
+  $('run').disabled = !files.every(Boolean);
+  $('run').firstChild.nodeValue = 'Compare files';
+  showError('');
+}
+
+function refreshFiles() {
+  invalidate();
+  areas.forEach((area,i) => {
+    const file = files[i];
+    area.classList.toggle('ready', Boolean(file));
+    const icon = area.querySelector('.file-picture');
+    if (file) icon.textContent = extension(file).toUpperCase();
+    else drawIcon(icon);
+    const label = i ? 'Choose exported file' : 'Choose original file';
+    area.querySelector('.filename').textContent = file ? file.name : label;
+    area.querySelector('.fileMeta').textContent = file ?
+      (file.size < MiB ? number(Math.ceil(file.size / 1024)) + ' KB' : (file.size / MiB).toFixed(1) + ' MB') : '';
+    area.querySelector('.hint').textContent = file ? 'Click to replace' : 'or drop it here';
+    $('pick' + i).setAttribute('aria-label', file ? label + ' · Replace ' + file.name : label);
+    $('remove' + i).hidden = !file;
+    $('input' + i).value = '';
+  });
+  $('swap').disabled = !files.every(Boolean);
+  $('clear').hidden = !files.some(Boolean);
+  $('teaser').hidden = files.some(Boolean);
+  $('demoFlag').hidden = !demo;
+  const active = Object.values(options).filter(Boolean).length;
+  $('optionCount').textContent = active || '';
+}
+
+function selectFiles(list, i) {
+  const selected = Array.from(list);
+  if (!selected.length) return;
+  const bad = selected.find(f => !extensions.includes(extension(f)));
+  if (bad || selected.length > 2) {
+    invalidate();
+    showError(selected.length > 2 ? 'Choose one pair of documents at a time.' :
+      extension(bad) === 'pdf' ? 'For text-layer PDFs use the Python tool with the PDF extra.' :
+      'Choose a DOCX, EPUB, Markdown, HTML or plain text file.');
+    return;
+  }
+  if (selected.length === 2) [files[0], files[1]] = selected;
+  else files[i] = selected[0];
+  demo = false;
+  refreshFiles();
+}
+
+areas.forEach((area,i) => {
+  const input = $('input' + i), button = $('pick' + i);
+  button.onclick = () => input.click();
+  input.onchange = () => { selectFiles(input.files, i); input.value = ''; };
+  $('remove' + i).onclick = () => {
+    files[i] = null;
+    demo = false;
+    refreshFiles();
+    button.focus();
+  };
+  button.ondragover = e => { e.preventDefault(); button.classList.add('drag'); };
+  button.ondragleave = e => {
+    if (!button.contains(e.relatedTarget)) button.classList.remove('drag');
+  };
+  button.ondrop = e => {
+    e.preventDefault();
+    button.classList.remove('drag');
+    selectFiles(e.dataTransfer.files, i);
+  };
+});
+// Avoid navigating away when a file lands outside the drop zones.
+for (const type of ['dragover','drop']) document.addEventListener(type, e => e.preventDefault());
+$('swap').onclick = () => { files.reverse(); refreshFiles(); };
+$('clear').onclick = () => {
+  files.fill(null);
+  demo = false;
+  options = emptyOptions();
+  refreshFiles();
+  $('pick0').focus();
+};
+
+function finding(kind, title, sides, coarse = false) {
+  const [name, color] = {
+    added:['Added','plus'], removed:['Removed','minus'], changed:['Changed','changed'],
+    structure:['Structure','structure']
+  }[kind];
+  const item = el('article','finding'), header = el('div','finding-header'), pair = el('div','comparison');
+  header.append(el('h3','',title + (coarse ? ' · broad match' : '')), el('span','tag ' + color,name));
+  sides.forEach((value, i) => {
+    const box = el('div','side'), label = i ? 'Export' : 'Original';
+    const where = value?.location ? ' · ' + value.location : '';
+    const p = el('p'), tone = i ? 'plus' : 'minus';
+    if (kind === 'structure') {
+      if (value === null) { p.textContent = 'No corresponding item'; p.className = 'absent'; }
+      else p.append(el('mark',tone,String(value)));
+    } else if (value.start === value.end) {
+      p.textContent = 'No corresponding text';
+      p.className = 'absent';
+    } else {
+      p.append(value.before, el('mark', tone, value.excerpt), value.after);
+    }
+    box.append(el('span','label',label + where),p);
+    pair.append(box);
+  });
+  item.append(header,pair);
+  return item;
+}
+const filters = Array.from(document.querySelectorAll('[data-filter]'));
+const names = {all:'All',removed:'Removed',added:'Added',changed:'Changed',structure:'Structure'};
+function showFindings(key) {
+  filter = key;
+  const items = $('findings');
+  items.replaceChildren();
+  const text = report.changes, structure = report.structure.changes;
+  const totals = {all:text.length+structure.length,removed:0,added:0,changed:0,structure:structure.length};
+  for (const c of text) totals[c.kind]++;
+  for (const button of filters) {
+    const k = button.dataset.filter;
+    button.setAttribute('aria-pressed',String(k === key));
+    button.textContent = names[k] + ' (' + totals[k] + ')';
+    button.hidden = !totals[k];
+  }
+  document.querySelector('.tabs').hidden = !report.reviewNeeded;
+  $('truncated').hidden = !report.truncated;
+  for (const c of text) {
+    if (key !== 'all' && key !== c.kind) continue;
+    const title = {removed:'Missing passage', added:'New passage', changed:'Text changed'}[c.kind];
+    items.append(finding(c.kind,title,[c.source,c.output],c.coarse));
+  }
+  if (key === 'all' || key === 'structure') {
+    for (const c of structure) items.append(finding('structure',c.label,[c.source,c.output]));
+  }
+  if (!report.reviewNeeded) {
+    items.append(el('p','empty','The extracted text matches in order, and all shared structure checks agree. Check layout, pictures and formulas separately.'));
+  }
+}
+for (const b of filters) b.onclick = () => showFindings(b.dataset.filter);
+
+function render(r) {
+  report = r;
+  const n = r.structure.counts.length;
+  $('reportHeading').textContent = r.reviewNeeded ? 'Review changes' : 'No differences detected';
+  $('retention').textContent = r.missing && r.retention >= 99.95 ? '>99.9%' :
+    r.retention > 0 && r.retention < 0.05 ? '<0.1%' : Number(r.retention.toFixed(1)) + '%';
+  $('fill').style.width = r.retention + '%';
+  $('missing').textContent = number(r.missing);
+  $('added').textContent = number(r.added);
+  $('sourceCount').textContent = number(r.sourceTokens) + ' in original';
+  $('exportCount').textContent = number(r.outputTokens) + ' in export';
+  $('structures').textContent = n ? number(r.structure.changes.length) : '—';
+  $('checks').textContent = n ? n + ' shared categories' : 'No shared categories';
+  $('explain').textContent = 'Retention counts shared tokens regardless of order. Moves can appear as both a removal and an addition.';
+  const scope = $('scopeBody');
+  scope.replaceChildren();
+  $('scope').open = false;
+  const active = Object.keys(options).filter(k => options[k]).map(k => $(k).parentElement.textContent);
+  if (active.length) scope.append(el('p','', 'Enabled options · ' + active.join(' · ')));
+  if (n) {
+    const table = el('table'), head = table.createTHead().insertRow(), body = table.createTBody();
+    for (const title of ['Feature','Original','Export']) head.append(el('th','',title));
+    for (const c of r.structure.counts) {
+      const row = body.insertRow();
+      for (const value of [featureNames[c.key], c.source, c.output]) row.insertCell().textContent = value;
+    }
+    scope.append(table,el('p','','Heading levels and text, external link targets and supported note text are also checked in order. Each shows its first mismatch.'));
+  }
+  for (const warning of r.warnings) scope.append(el('p','',warning));
+  scope.append(el('p','','Check layout and image or formula content manually. Long or repetitive edits may be grouped into a broad match. Highlights are excerpts.'));
+  showFindings('all');
+  $('report').hidden = false;
+  $('status').textContent = $('reportHeading').textContent + '. ' + r.totalChanges + ' text regions and ' +
+    r.structure.changes.length + ' structure findings.';
+  $('reportHeading').focus({preventScroll:true});
+  $('report').scrollIntoView({block:'start'});
+}
+
+async function run() {
+  if (!files.every(Boolean)) return;
+  invalidate();
+  const id = generation;
+  $('run').disabled = true;
+  $('run').firstChild.nodeValue = 'Comparing…';
+  $('status').textContent = 'Comparing documents locally.';
+  $('report').setAttribute('aria-busy','true');
+  try {
+    const docs = await Promise.all(files.map(async (f,i) => {
+      try { return await readDocument(f,options); }
+      catch (e) { throw new Error((i ? 'Export. ' : 'Original. ') + e.message); }
+    }));
+    if (generation !== id) return;
+    render(compareDocuments(docs[0],docs[1],options));
+  } catch (e) {
+    if (generation !== id) return;
+    showError(e.message || 'Could not read these files.');
+    $('status').textContent = '';
+  } finally {
+    if (generation === id) {
+      $('run').disabled = false;
+      $('run').firstChild.nodeValue = 'Compare files';
+      $('report').removeAttribute('aria-busy');
+    }
+  }
+}
+$('run').onclick = run;
+$('example').onclick = $('loadExample').onclick = () => {
+  files[0] = new File([demoInput[0]],'coast.md');
+  files[1] = new File([demoInput[1]],'coast.html');
+  demo = true;
+  options = emptyOptions();
+  refreshFiles();
+  run();
+};
+function openDialog(id) {
+  $(id).returnValue = '';
+  $(id).showModal();
+}
+$('guide').onclick = () => openDialog('guideDialog');
+$('settings').onclick = () => {
+  for (const k of Object.keys(options)) $(k).checked = options[k];
+  openDialog('optionsDialog');
+};
+$('optionsDialog').onclose = () => {
+  if ($('optionsDialog').returnValue !== 'save') return;
+  const rerun = Boolean(report);
+  options = Object.fromEntries(Object.keys(options).map(k => [k,$(k).checked]));
+  refreshFiles();
+  if (rerun) run();
+};
+$('download').onclick = () => {
+  $('includeText').checked = false;
+  openDialog('exportDialog');
+};
+$('exportDialog').onclose = () => {
+  if ($('exportDialog').returnValue !== 'export' || !report) return;
+  const data = exportable(report,$('includeText').checked);
+  const blob = new Blob([JSON.stringify(data,null,2) + '\n'],{type:'application/json'});
+  const link = el('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'conversion-audit.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+};
+let previousFilter;
+window.addEventListener('beforeprint', () => {
+  if (report) { previousFilter = filter; showFindings('all'); }
+});
+window.addEventListener('afterprint', () => {
+  if (report && previousFilter) showFindings(previousFilter);
+});
+$('print').onclick = () => window.print();
+refreshFiles();
+</script>
+</body></html>

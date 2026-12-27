@@ -2,7 +2,19 @@
 
 Put the original document first. Retention answers how much of the original vocabulary, counted with repetition, is still present. Reversing the two paths changes that question.
 
-## Run locally
+## Browser comparison
+
+Open the downloaded docs/index.html in a recent browser with JavaScript enabled. Use **Try an example** to compare two invented field reports, or drop a pair of files on the original file picker. Check the order and use the arrows to swap if needed. Choose **Compare files**. With the example, look for 48 becoming 24, a missing sentence, a new appendix, a changed heading level and a different link target.
+
+**Options** can skip explicitly marked EPUB title pages and ignore case or punctuation. Using an option may hide a real change. Use **Coverage and limitations** to see enabled options, the features both readers can compare and any warnings. **Clear** removes both files and the comparison from the page and resets options. The page does not save document data to local storage. Saved downloads and printed reports remain on your device.
+
+Use a current Chromium-based browser for the tested path. DOCX and EPUB require built-in raw deflate decompression. The reader supports ordinary single-volume stored or deflated ZIP entries, UTF-8 part names and UTF-8 text. ZIP64 and encrypted archives are unsupported. The browser has the same nominal file, text and token limits as the Python package. It counts extracted length in UTF-16 code units. Large documents may take time or use significant memory.
+
+The browser JSON schema is conversion-audit/browser-1. Each text change carries zero-based token ranges with exclusive ends, locations and optional context. The report contains the first 200 text regions and the first mismatches for supported inventories. Filters affect only the on-screen view. Print includes all reported findings with visible excerpts. JSON includes private excerpts only when explicitly selected for that download. Counts and locations can still be sensitive.
+
+For automation use the Python schema below. Both interfaces compare shared tokens and structure. They may align repeated passages differently. The browser uses bounded longest-common-subsequence matching, browser markup parsing and Unicode lowercasing. Python uses a bounded sequence matcher, its own parsers and case folding. For example, ignoring case can treat German sharp S differently. Compare results from the same interface when tracking changes over time.
+
+## Run Python locally
 
 From an extracted copy of this repository, run these commands in a terminal. An isolated Python environment is convenient but optional.
 
