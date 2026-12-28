@@ -1,6 +1,0 @@
-* text=auto eol=lf
-*.docx binary
-*.epub binary
-*.png binary
-*.pdf binary
-docs/index.html linguist-generated=true
